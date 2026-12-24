@@ -115,11 +115,12 @@ double Adafruit_MLX90614::readAmbientTempC(void) {
 }
 
 float Adafruit_MLX90614::readTemp(uint8_t reg) {
-  float temp;
-
-  temp = read16(reg);
-  if (temp == 0)
+  const uint16_t raw = read16(reg);
+  // Bit 15 flags a sensor error in both ambient and object temperatures.
+  if (raw == 0 || (raw & 0x8000))
     return NAN;
+
+  float temp = raw;
   temp *= .02;
   temp -= 273.15;
   return temp;
